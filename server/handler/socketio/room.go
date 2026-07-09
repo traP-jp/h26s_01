@@ -22,6 +22,9 @@ func (h *Handler) handleJoinRoom(s *socket.Socket, event api.RoomJoinEvent) erro
 	if len(currentRoom.Members) == MaxNumPlayers {
 		return errors.New("The player limit has been reached.")
 	}
+	if currentRoom.Status != "waiting" {
+		return errors.New("The game has already started.")
+	}
 	err = h.repo.JoinRoom(context.Background(), event.RoomId, user.ID)
 	if err != nil {
 		return err
@@ -37,6 +40,34 @@ func (h *Handler) handleJoinRoom(s *socket.Socket, event api.RoomJoinEvent) erro
 	roomUpdatedEvent := api.RoomUpdatedEvent{
 		EventType: api.RoomUpdated,
 		Room:      *apiRoom,
+	}
+
+	var roomListUpdatedEvent api.RoomListUpdatedEvent
+
+	if err := roomListUpdatedEvent.FromRoomUpdatedEvent(roomUpdatedEvent); err != nil {
+		return err
+	}
+
+	h.io.Emit("room_list:updated", &roomListUpdatedEvent)
+	h.io.To(socket.Room(event.RoomId.String())).Emit("room:updated", &roomUpdatedEvent)
+
+	return nil
+}
+
+func (h *Handler) handleLeaveRoom(s *socket.Socket, event api.RoomLeaveEvent) error {
+	user, err := h.getLoggedInUser(s)
+	if err != nil {
+		return err
+	}
+
+	err = h.repo.LeaveRoom(context.Background(), event.RoomId, user.ID)
+	if err != nil {
+		return err
+	}
+
+	roomUpdatedEvent := api.RoomUpdatedEvent{
+		EventType: api.RoomUpdated,
+		Room:      api.Room{Id: event.RoomId},
 	}
 
 	var roomListUpdatedEvent api.RoomListUpdatedEvent

@@ -148,6 +148,12 @@ type RoomJoinEvent struct {
 	RoomId openapi_types.UUID `json:"roomId"`
 }
 
+// RoomLeaveEvent defines model for RoomLeaveEvent.
+type RoomLeaveEvent struct {
+	RoomId openapi_types.UUID `json:"roomId"`
+	UserId string             `json:"userId"`
+}
+
 // RoomListUpdatedEvent defines model for RoomListUpdatedEvent.
 type RoomListUpdatedEvent struct {
 	union json.RawMessage

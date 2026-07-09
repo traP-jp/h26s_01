@@ -81,6 +81,11 @@ func (r *Repository) JoinRoom(ctx context.Context, roomId uuid.UUID, userId stri
 	return tx.Commit()
 }
 
+func (r *Repository) LeaveRoom(ctx context.Context, roomId uuid.UUID, userId string) error {
+	_, err := r.db.ExecContext(ctx, "DELETE FROM room_members WHERE room_id = ? AND user_id = ?", roomId, userId)
+	return err
+}
+
 func (r *Repository) SetUserReady(ctx context.Context, roomId uuid.UUID, userId string) error {
 	_, err := r.db.ExecContext(ctx, "UPDATE room_members SET is_ready = true WHERE room_id = ? AND user_id = ?", roomId, userId)
 	return err

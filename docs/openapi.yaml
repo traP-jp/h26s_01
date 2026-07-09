@@ -98,6 +98,17 @@ components:
         roomId:
           type: string
           format: uuid
+    RoomLeaveEvent:
+      type: object
+      required:
+        - roomId
+        - userId
+      properties:
+        roomId:
+          type: string
+          format: uuid
+        userId:
+          type: string
     DrawStrokeEvent:
       type: object
       required:
